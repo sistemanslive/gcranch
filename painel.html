@@ -2,353 +2,443 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Painel GC Mobile - Ao Vivo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎛️ Painel de Controle — GC Ranch Sorting</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body {
-      background: #060f1e;
+      background: #090d16;
       color: #f8fafc;
-      padding: 14px;
-      max-width: 720px;
+      padding: 16px;
+      max-width: 980px;
       margin: 0 auto;
-      padding-bottom: 40px;
+      padding-bottom: 50px;
     }
-    .topbar {
+    .header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      background: #0d1d38;
-      border: 1px solid #1e3a66;
-      padding: 12px 14px;
+      gap: 12px;
+      background: #111827;
+      border: 1px solid #1f2937;
       border-radius: 12px;
-      margin-bottom: 14px;
-      gap: 8px;
-      flex-wrap: wrap;
+      padding: 14px 18px;
+      margin-bottom: 16px;
     }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .header h1 { font-size: 20px; }
+    .header .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .conn-pill {
       padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .status-offline { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid #dc2626; }
-    .status-wait { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid #ca8a04; }
-    .status-online { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid #16a34a; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .room-tag { font-size: 13px; color: #38bdf8; font-weight: 700; }
-
-    .section {
-      background: #0c1a33;
-      border: 1px solid #1b345c;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .section-title {
+      border-radius: 999px;
       font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #38bdf8;
       font-weight: 800;
-      margin-bottom: 10px;
+      border: 1px solid transparent;
     }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
-    input[type="text"], select {
-      width: 100%;
-      background: #071224;
-      border: 1px solid #284b82;
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 600;
-      padding: 12px;
-      border-radius: 8px;
-      outline: none;
-    }
-    input[type="text"]:focus, select:focus { border-color: #38bdf8; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .conn-wait { background: rgba(234,179,8,0.15); color: #fde047; border-color: #ca8a04; }
+    .conn-ok { background: rgba(22,163,74,0.2); color: #86efac; border-color: #16a34a; }
+    .conn-off { background: rgba(220,38,38,0.2); color: #fca5a5; border-color: #dc2626; }
 
-    .actions-main {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .btn {
-      padding: 15px 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 16px;
-      font-weight: 800;
+    .card h2 {
+      font-size: 15px;
+      color: #facc15;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #090d16;
+      color: #fff;
+      font-size: 14px;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #090d16;
       cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      transition: transform 0.08s;
+      padding: 2px;
+    }
+    .themes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.12s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-show { background: #16a34a; color: #fff; }
-    .btn-hide { background: #dc2626; color: #fff; }
-    .btn-update { background: #0284c7; color: #fff; width: 100%; margin-bottom: 10px; }
-    .btn-nav { background: #1e293b; color: #f8fafc; border: 1px solid #334155; font-size: 15px; padding: 13px; }
-    .btn-next { background: #f59e0b; color: #090d16; font-size: 15px; padding: 13px; }
+    .btn-preview { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
+    .btn-show { background: #16a34a; color: #fff; font-size: 15px; padding: 14px; }
+    .btn-hide { background: #dc2626; color: #fff; font-size: 15px; padding: 14px; }
+    .btn-nav { background: #2563eb; color: #fff; font-size: 14px; padding: 13px; }
+    .btn-theme-red { background: #991b1b; color: #fde047; }
+    .btn-theme-blue { background: #1d4ed8; color: #fff; }
+    .btn-theme-green { background: #15803d; color: #fff; }
 
-    .list-box {
-      max-height: 240px;
-      overflow-y: auto;
-      border: 1px solid #1e3a66;
+    .ctrl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .status-bar {
+      background: #090d16;
+      border: 1px solid #1f2937;
       border-radius: 8px;
-      background: #071224;
-      margin-top: 10px;
-    }
-    .list-item {
-      padding: 11px 12px;
-      border-bottom: 1px solid #13284a;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
-      font-size: 15px;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
     }
-    .list-item:hover { background: #102547; }
-    .list-item.active { background: #0369a1; color: #fff; font-weight: 700; }
-    .list-item span.sub { font-size: 12px; color: #94a3b8; display: block; }
-    .list-item.active span.sub { color: #e0f2fe; }
-    .file-input { font-size: 13px; color: #cbd5e1; width: 100%; margin-top: 6px; }
+    .badge-on { color: #4ade80; font-weight: 800; }
+    .badge-off { color: #f87171; font-weight: 800; }
+
+    .table-wrap {
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #1e293b;
+      color: #facc15;
+      text-align: left;
+      padding: 10px;
+      position: sticky;
+      top: 0;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #1f2937; }
+    tr.active-row { background: rgba(37, 99, 235, 0.3); font-weight: 700; }
+    .btn-mini { padding: 6px 10px; font-size: 12px; background: #eab308; color: #090d16; border-radius: 6px; border: none; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div id="statusBadge" class="status-pill status-wait">
-      <span class="dot"></span>
-      <span id="statusText">Conectando sala...</span>
+  <div class="header">
+    <div>
+      <h1>🎛️ Painel de Controle — GC Ranch Sorting</h1>
+      <div class="sub">Operação Web • Sincronizado com gc.html no OBS Studio • Sala: <strong id="salaTxt">ranch-sorting-v2</strong></div>
     </div>
-    <div class="room-tag">SALA: <span id="roomLabel">nslive-01</span></div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Controle Ao Vivo no OBS</div>
-    <div class="actions-main">
-      <button class="btn btn-show" onclick="enviarComando(true)">▶ Mostrar GC</button>
-      <button class="btn btn-hide" onclick="enviarComando(false)">⏹ Ocultar GC</button>
-    </div>
-    <button class="btn btn-update" onclick="enviarAtualizacao()">🔄 Atualizar Texto no Ar</button>
-    <div class="row-2">
-      <button class="btn btn-nav" onclick="anteriorItem()">⬅ Anterior</button>
-      <button class="btn btn-next" onclick="proximoItem()">Próxima ➡</button>
+    <div class="header-actions">
+      <span id="connBadge" class="conn-pill conn-wait">Conectando sala...</span>
+      <button class="btn btn-preview" onclick="abrirPrevia()">👁️ Abrir Prévia do GC</button>
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-title">Dados do Competidor / Tarja</div>
-    <div class="row-2">
-      <div class="field">
-        <label>Categoria / Título</label>
-        <input type="text" id="categoria" value="Aberta">
+  <div class="card">
+    <h2>1. Planilha Excel & Prova</h2>
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <div>
+        <label for="fileInput">Carregar Planilha (.xlsx, .xls, .csv)</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="importarPlanilha(event)">
       </div>
-      <div class="field">
-        <label>Ordem / Tempo / Nota</label>
-        <input type="text" id="infoExtra" placeholder="Ex: 01 • 17.450s">
+      <div>
+        <label for="nomeEvento">Nome do Evento</label>
+        <input type="text" id="nomeEvento" value="2° ETAPA DO 4° CAMPEONATO NQM17" oninput="sincronizar()">
       </div>
     </div>
-    <div class="field">
-      <label>Nome do Cavaleiro / Competidor 1</label>
-      <input type="text" id="competidor1" value="Carlos Eduardo">
-    </div>
-    <div class="field">
-      <label>Animal / Parceiro / Subtítulo</label>
-      <input type="text" id="animal1" value="Smart Little Lena">
-    </div>
-    <div class="field">
-      <label>Layout do GC</label>
-      <select id="layoutTipo" onchange="enviarAtualizacao()">
-        <option value="padrao">Tarja Inferior Esquerda (Padrão)</option>
-        <option value="central">Tarja Centralizada</option>
-        <option value="placar">Destaque Tempo / Nota</option>
-      </select>
+    <div>
+      <label for="categoriaProva">Categoria / Fase da Prova</label>
+      <input type="text" id="categoriaProva" value="ABERTA LIMITADA TIRA BOI" oninput="sincronizar()">
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-title">Ordem de Entrada (Planilha Excel / CSV)</div>
-    <input type="file" id="excelFile" class="file-input" accept=".xlsx,.xls,.csv" onchange="lerPlanilha(event)">
-    <div class="list-box" id="listaCompetidores"></div>
+  <div class="card">
+    <h2>2. Cores do GC</h2>
+    <div class="grid-4">
+      <div>
+        <label for="corFundo">Fundo Principal</label>
+        <input type="color" id="corFundo" value="#7f1d1d" onchange="sincronizar()">
+      </div>
+      <div>
+        <label for="corOrdem">Bloco Ordem</label>
+        <input type="color" id="corOrdem" value="#facc15" onchange="sincronizar()">
+      </div>
+      <div>
+        <label for="corDestaque">Destaque / Tag</label>
+        <input type="color" id="corDestaque" value="#991b1b" onchange="sincronizar()">
+      </div>
+      <div>
+        <label for="corTexto">Cor do Texto</label>
+        <input type="color" id="corTexto" value="#ffffff" onchange="sincronizar()">
+      </div>
+    </div>
+    <div class="themes">
+      <button class="btn btn-theme-red" onclick="aplicarTema('vermelho')">Tema Vermelho/Ouro</button>
+      <button class="btn btn-theme-blue" onclick="aplicarTema('azul')">Tema Azul</button>
+      <button class="btn btn-theme-green" onclick="aplicarTema('verde')">Tema Verde</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Controle no Ar (OBS)</h2>
+    <div class="ctrl-row">
+      <button class="btn btn-show" onclick="setVisivel(true)">▶ MOSTRAR GC</button>
+      <button class="btn btn-hide" onclick="setVisivel(false)">⏹ ESCONDER GC</button>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn btn-nav" onclick="duplaAnterior()">⬅ Dupla Anterior</button>
+      <button class="btn btn-nav" onclick="proximaDupla()">Próxima Dupla ➡</button>
+    </div>
+    <div class="status-bar">
+      <div>Status no OBS: <span id="statusObs" class="badge-off">OCULTO</span></div>
+      <div id="duplaSelecionadaTxt">Nenhuma dupla selecionada</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ordem de Entrada (<span id="qtdDuplas">0</span> duplas)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ORD</th>
+            <th>COMPETIDOR (1)</th>
+            <th>COMPETIDOR (2)</th>
+            <th>AÇÃO</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const room = (params.get('sala') || localStorage.getItem('gc_web_room') || 'nslive-01').trim().toLowerCase();
-    document.getElementById('roomLabel').textContent = room;
+    const sala = (params.get('sala') || localStorage.getItem('ranch_gc_sala') || 'ranch-sorting-v2').trim().toLowerCase();
+    document.getElementById('salaTxt').textContent = sala;
 
-    const gcPeerId = `gc-obs-overlay-${room}`;
+    const gcPeerId = `ranch-sorting-gc-${sala}`;
     let peer = null;
     let conn = null;
-    let gcVisivel = true;
-    let lista = JSON.parse(localStorage.getItem('gc_web_lista') || '[]');
+
+    const duplasIniciais = [
+      { ord: "01", c1: "IGOR BUENO DE PAULA", c2: "RAFAEL CESTARI" },
+      { ord: "02", c1: "JOÃO PAULO VIEIRA SERRANO", c2: "JOÃO VITOR SAMARTINO NAZARO" },
+      { ord: "03", c1: "ALCEU MELO CARNEIROLEÃO", c2: "JOSÉ FÁBIO VILELA NEVES CARNEIRO LEAO" },
+      { ord: "04", c1: "JOSÉ FÁBIO VILELA NEVES CARNEIRO LEAO", c2: "RAFAEL CESTARI" },
+      { ord: "05", c1: "JOSÉ FÁBIO VILELA NEVES CARNEIRO LEAO", c2: "RODRIGO PAULA MIRANDA" },
+      { ord: "06", c1: "JOÃO VITOR SAMARTINO NAZARO", c2: "RAFAEL VAZ DOS SANTOS" },
+      { ord: "07", c1: "IGOR BUENO DE PAULA", c2: "JOÃO PAULO VIEIRA SERRANO" },
+      { ord: "08", c1: "LUCAS FERNANDO FERRARI", c2: "RAFAEL CESTARI" },
+      { ord: "09", c1: "ALCEU MELO CARNEIROLEÃO", c2: "JOÃO VITOR SAMARTINO NAZARO" },
+      { ord: "10", c1: "ANDRÉ NARDINI SADER", c2: "RODRIGO PAULA MIRANDA" },
+      { ord: "11", c1: "FABRÍCIO GOMES DE MENEZES CARVALHO", c2: "LUCAS FERNANDO FERRARI" },
+      { ord: "12", c1: "JOSÉ FÁBIO VILELA NEVES CARNEIRO LEAO", c2: "MATHEUS ARTUR MALTA DE SOUZA" },
+      { ord: "13", c1: "ALCEU MELO CARNEIROLEÃO", c2: "LUÍS MATEUS NISTARDA DE ALMEIDA" },
+      { ord: "14", c1: "CHARLES OLIVEIRA DUTRA", c2: "IAN GARCIA CASADO" },
+      { ord: "15", c1: "ANTÔNIO MOTA OTTOBONI", c2: "IGOR BUENO DE PAULA" }
+    ];
+
+    let duplas = JSON.parse(localStorage.getItem('ranch_v2_duplas') || 'null') || duplasIniciais;
     let indiceAtual = -1;
+    let visivel = false;
 
-    function setStatus(tipo, texto) {
-      const badge = document.getElementById('statusBadge');
-      const label = document.getElementById('statusText');
-      badge.className = 'status-pill ' + tipo;
-      label.textContent = texto;
-    }
-
-    function getPayload() {
-      return {
-        visible: gcVisivel,
-        categoria: document.getElementById('categoria').value,
-        infoExtra: document.getElementById('infoExtra').value,
-        competidor1: document.getElementById('competidor1').value,
-        animal1: document.getElementById('animal1').value,
-        layout: document.getElementById('layoutTipo').value,
-        timestamp: Date.now()
-      };
-    }
-
-    function salvarLocal() {
-      localStorage.setItem('gc_web_last_state', JSON.stringify(getPayload()));
+    function setConnBadge(cls, txt) {
+      const el = document.getElementById('connBadge');
+      el.className = 'conn-pill ' + cls;
+      el.textContent = txt;
     }
 
     function iniciarPeer() {
       peer = new Peer();
-      peer.on('open', () => {
-        conectarAoOBS();
-      });
-      peer.on('error', (err) => {
-        setStatus('status-offline', 'Aguardando OBS abrir GC...');
-        setTimeout(conectarAoOBS, 3000);
+      peer.on('open', () => conectarGC());
+      peer.on('error', () => {
+        setConnBadge('conn-off', 'Aguardando GC no OBS...');
+        setTimeout(conectarGC, 3000);
       });
     }
 
-    function conectarAoOBS() {
+    function conectarGC() {
       if (!peer || peer.destroyed) return;
       if (conn && conn.open) return;
-
-      setStatus('status-wait', 'Procurando OBS na sala...');
+      setConnBadge('conn-wait', 'Conectando ao GC...');
       conn = peer.connect(gcPeerId, { reliable: true });
-
       conn.on('open', () => {
-        setStatus('status-online', 'Conectado ao OBS!');
-        conn.send(getPayload());
+        setConnBadge('conn-ok', 'Conectado ao GC!');
+        conn.send(getEstado());
       });
-
       conn.on('close', () => {
-        setStatus('status-offline', 'OBS desconectado. Reconectando...');
-        setTimeout(conectarAoOBS, 2500);
+        setConnBadge('conn-off', 'GC desconectado');
+        setTimeout(conectarGC, 2500);
       });
-
       conn.on('error', () => {
-        setStatus('status-offline', 'Sem resposta do OBS');
-        setTimeout(conectarAoOBS, 2500);
+        setConnBadge('conn-off', 'Sem resposta do GC');
+        setTimeout(conectarGC, 2500);
       });
     }
 
-    function enviarComando(mostrar) {
-      gcVisivel = mostrar;
-      salvarLocal();
-      if (conn && conn.open) {
-        conn.send(getPayload());
+    function aplicarTema(tema) {
+      if (tema === 'vermelho') {
+        corFundo.value = '#7f1d1d';
+        corOrdem.value = '#facc15';
+        corDestaque.value = '#991b1b';
+        corTexto.value = '#ffffff';
+      } else if (tema === 'azul') {
+        corFundo.value = '#0f294a';
+        corOrdem.value = '#38bdf8';
+        corDestaque.value = '#1d4ed8';
+        corTexto.value = '#ffffff';
+      } else if (tema === 'verde') {
+        corFundo.value = '#14532d';
+        corOrdem.value = '#bef264';
+        corDestaque.value = '#15803d';
+        corTexto.value = '#ffffff';
+      }
+      sincronizar();
+    }
+
+    function getEstado() {
+      const atual = indiceAtual >= 0 && duplas[indiceAtual] ? duplas[indiceAtual] : { ord: '01', c1: 'COMPETIDOR 1', c2: 'COMPETIDOR 2' };
+      return {
+        visivel: visivel,
+        evento: document.getElementById('nomeEvento').value,
+        categoria: document.getElementById('categoriaProva').value,
+        ordem: String(atual.ord).padStart(2, '0'),
+        competidor1: atual.c1,
+        competidor2: atual.c2,
+        corFundo: document.getElementById('corFundo').value,
+        corOrdem: document.getElementById('corOrdem').value,
+        corDestaque: document.getElementById('corDestaque').value,
+        corTexto: document.getElementById('corTexto').value
+      };
+    }
+
+    function atualizarStatusUI() {
+      const st = document.getElementById('statusObs');
+      st.textContent = visivel ? 'NO AR (VISÍVEL)' : 'OCULTO';
+      st.className = visivel ? 'badge-on' : 'badge-off';
+
+      const info = document.getElementById('duplaSelecionadaTxt');
+      if (indiceAtual >= 0 && duplas[indiceAtual]) {
+        const d = duplas[indiceAtual];
+        info.textContent = `Ordem ${String(d.ord).padStart(2, '0')}: ${d.c1} & ${d.c2}`;
       } else {
-        conectarAoOBS();
+        info.textContent = 'Nenhuma dupla selecionada';
       }
     }
 
-    function enviarAtualizacao() {
-      salvarLocal();
+    function sincronizar() {
+      const estado = getEstado();
+      localStorage.setItem('ranch_v2_estado', JSON.stringify(estado));
+      atualizarStatusUI();
       if (conn && conn.open) {
-        conn.send(getPayload());
+        conn.send(estado);
       } else {
-        conectarAoOBS();
+        conectarGC();
       }
     }
 
-    function renderLista() {
-      const box = document.getElementById('listaCompetidores');
-      if (!lista.length) {
-        box.innerHTML = '<div style="padding:12px;color:#64748b;font-size:13px;">Nenhuma planilha carregada. Você pode digitar manualmente acima ou subir um Excel (.xlsx).</div>';
-        return;
-      }
-      box.innerHTML = lista.map((item, idx) => `
-        <div class="list-item ${idx === indiceAtual ? 'active' : ''}" onclick="selecionarItem(${idx})">
-          <div>
-            <strong>${item.competidor || 'Sem nome'}</strong>
-            <span class="sub">${item.animal || ''} ${item.categoria ? '• ' + item.categoria : ''}</span>
-          </div>
-          <span>${item.ordem || '#' + (idx + 1)}</span>
-        </div>
+    function setVisivel(v) {
+      visivel = v;
+      sincronizar();
+    }
+
+    function selecionarDupla(idx, mostrarAutomatico = false) {
+      if (idx < 0 || idx >= duplas.length) return;
+      indiceAtual = idx;
+      if (mostrarAutomatico) visivel = true;
+      renderTabela();
+      sincronizar();
+    }
+
+    function proximaDupla() {
+      if (!duplas.length) return;
+      const next = indiceAtual + 1 < duplas.length ? indiceAtual + 1 : 0;
+      selecionarDupla(next, false);
+    }
+
+    function duplaAnterior() {
+      if (!duplas.length) return;
+      const prev = indiceAtual - 1 >= 0 ? indiceAtual - 1 : duplas.length - 1;
+      selecionarDupla(prev, false);
+    }
+
+    function renderTabela() {
+      document.getElementById('qtdDuplas').textContent = duplas.length;
+      const tbody = document.getElementById('corpoTabela');
+      tbody.innerHTML = duplas.map((d, idx) => `
+        <tr class="${idx === indiceAtual ? 'active-row' : ''}">
+          <td><strong>${String(d.ord).padStart(2, '0')}</strong></td>
+          <td>${d.c1}</td>
+          <td>${d.c2}</td>
+          <td><button class="btn-mini" onclick="selecionarDupla(${idx}, true)">ENVIAR</button></td>
+        </tr>
       `).join('');
     }
 
-    function selecionarItem(idx) {
-      if (idx < 0 || idx >= lista.length) return;
-      indiceAtual = idx;
-      const item = lista[idx];
-      if (item.categoria) document.getElementById('categoria').value = item.categoria;
-      document.getElementById('competidor1').value = item.competidor || '';
-      document.getElementById('animal1').value = item.animal || '';
-      document.getElementById('infoExtra').value = item.ordem || '';
-      renderLista();
-      enviarAtualizacao();
-    }
-
-    function proximoItem() {
-      if (!lista.length) return;
-      const next = (indiceAtual + 1) < lista.length ? indiceAtual + 1 : 0;
-      selecionarItem(next);
-    }
-
-    function anteriorItem() {
-      if (!lista.length) return;
-      const prev = (indiceAtual - 1) >= 0 ? indiceAtual - 1 : lista.length - 1;
-      selecionarItem(prev);
-    }
-
-    function lerPlanilha(event) {
-      const file = event.target.files[0];
+    function importarPlanilha(ev) {
+      const file = ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         const data = new Uint8Array(e.target.result);
         const wb = XLSX.read(data, { type: 'array' });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-        lista = rows.map((r, i) => {
-          const keys = Object.keys(r);
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        const parsed = rows.map((r, i) => {
+          const vals = Object.values(r);
           return {
-            ordem: r.Ordem || r.ORDEM || r.Num || `#${i + 1}`,
-            categoria: r.Categoria || r.CATEGORIA || document.getElementById('categoria').value,
-            competidor: r.Competidor || r.COMPETIDOR || r.Cavaleiro || r.Nome || r[keys[0]] || '',
-            animal: r.Animal || r.ANIMAL || r.Cavalo || r.Parceiro || r[keys[1]] || ''
+            ord: r.ORD || r.Ord || r.ORDEM || r.Ordem || vals[0] || String(i + 1).padStart(2, '0'),
+            c1: r['COMPETIDOR (1)'] || r['COMPETIDOR 1'] || r.Competidor1 || r.C1 || vals[1] || '',
+            c2: r['COMPETIDOR (2)'] || r['COMPETIDOR 2'] || r.Competidor2 || r.C2 || vals[2] || ''
           };
-        });
-        localStorage.setItem('gc_web_lista', JSON.stringify(lista));
-        indiceAtual = 0;
-        renderLista();
-        if (lista.length) selecionarItem(0);
+        }).filter(item => item.c1 || item.c2);
+
+        if (parsed.length) {
+          duplas = parsed;
+          localStorage.setItem('ranch_v2_duplas', JSON.stringify(duplas));
+          indiceAtual = 0;
+          renderTabela();
+          sincronizar();
+        }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Restaura último estado salvo
-    const last = JSON.parse(localStorage.getItem('gc_web_last_state') || 'null');
-    if (last) {
-      document.getElementById('categoria').value = last.categoria || 'Aberta';
-      document.getElementById('infoExtra').value = last.infoExtra || '';
-      document.getElementById('competidor1').value = last.competidor1 || 'Carlos Eduardo';
-      document.getElementById('animal1').value = last.animal1 || 'Smart Little Lena';
-      if (last.layout) document.getElementById('layoutTipo').value = last.layout;
+    function abrirPrevia() {
+      window.open(`gc.html?sala=${encodeURIComponent(sala)}`, '_blank');
     }
 
-    renderLista();
+    const salvo = JSON.parse(localStorage.getItem('ranch_v2_estado') || 'null');
+    if (salvo) {
+      if (salvo.evento) nomeEvento.value = salvo.evento;
+      if (salvo.categoria) categoriaProva.value = salvo.categoria;
+      if (salvo.corFundo) corFundo.value = salvo.corFundo;
+      if (salvo.corOrdem) corOrdem.value = salvo.corOrdem;
+      if (salvo.corDestaque) corDestaque.value = salvo.corDestaque;
+      if (salvo.corTexto) corTexto.value = salvo.corTexto;
+      visivel = Boolean(salvo.visivel);
+    }
+
+    renderTabela();
+    atualizarStatusUI();
     iniciarPeer();
     setInterval(() => {
-      if (!conn || !conn.open) conectarAoOBS();
+      if (!conn || !conn.open) conectarGC();
     }, 4000);
   </script>
 </body>

@@ -13,52 +13,52 @@
       overflow: hidden;
     }
 
-    .gc-container {
+    .gc-stage {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .gc-stage.show {
+      opacity: 1;
+    }
+
+    .gc-card {
       position: absolute;
       bottom: 70px;
       left: 75px;
-      opacity: 0;
-      transform: translateY(36px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
     }
 
-    .gc-container.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .top-bar {
+    .tags {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 6px;
     }
-
     .tag-evento {
       background: #991b1b;
-      color: #ffffff;
-      font-size: 16px;
+      color: #fff;
+      font-size: 15px;
       font-weight: 800;
       padding: 4px 14px;
       border-radius: 6px 6px 0 0;
-      letter-spacing: 0.8px;
       text-transform: uppercase;
+      letter-spacing: 0.7px;
     }
-
     .tag-categoria {
       background: #111827;
       color: #facc15;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       padding: 4px 14px;
       border-radius: 6px 6px 0 0;
-      letter-spacing: 0.8px;
       text-transform: uppercase;
+      letter-spacing: 0.7px;
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    .main-banner {
+    .banner {
       display: flex;
       align-items: stretch;
       background: #7f1d1d;
@@ -76,52 +76,102 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 118px;
+      min-width: 115px;
     }
+    .ordem-lbl { font-size: 11px; font-weight: 900; letter-spacing: 1.2px; }
+    .ordem-num { font-size: 36px; font-weight: 900; line-height: 1; }
 
-    .ordem-label {
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 1.2px;
-    }
-
-    .ordem-num {
-      font-size: 36px;
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .competidores-box {
+    .nomes-box {
       padding: 12px 28px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 4px;
     }
-
-    .comp-nome {
-      font-size: 30px;
+    .nome {
+      font-size: 29px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
       line-height: 1.15;
+      letter-spacing: 0.4px;
+    }
+
+    /* Modelo 2: Barra Horizontal Compacta */
+    .gc-card.mod-compact-bar {
+      bottom: 50px;
+      left: 80px;
+      right: 80px;
+    }
+    .gc-card.mod-compact-bar .nomes-box {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 28px;
+    }
+    .gc-card.mod-compact-bar .nome:nth-child(2)::before {
+      content: "•";
+      margin-right: 20px;
+      opacity: 0.7;
+    }
+
+    /* Modelo 3: Cartela Centralizada */
+    .gc-card.mod-center-box {
+      bottom: auto;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .gc-card.mod-center-box .tags {
+      justify-content: center;
+    }
+    .gc-card.mod-center-box .banner {
+      border-radius: 14px;
+      min-width: 780px;
+    }
+
+    /* Modelo 4: Faixa Superior */
+    .gc-card.mod-top-ticker {
+      bottom: auto;
+      top: 45px;
+      left: 75px;
+    }
+
+    /* Modelo 5: Dupla Dividida */
+    .gc-card.mod-split-dupla .nomes-box {
+      flex-direction: row;
+      gap: 16px;
+      padding: 10px 20px;
+    }
+    .gc-card.mod-split-dupla .nome {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 25px;
+    }
+
+    /* Modelo 6: Moderno Escuro / Ouro */
+    .gc-card.mod-glass-modern .banner {
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #facc15;
     }
   </style>
 </head>
 <body>
-  <div id="gcBox" class="gc-container">
-    <div class="top-bar">
-      <div id="txtEvento" class="tag-evento">2° ETAPA DO 4° CAMPEONATO NQM17</div>
-      <div id="txtCategoria" class="tag-categoria">ABERTA LIMITADA TIRA BOI</div>
-    </div>
-    <div id="mainBanner" class="main-banner">
-      <div id="ordemBox" class="ordem-box">
-        <span class="ordem-label">ORDEM</span>
-        <span id="txtOrdem" class="ordem-num">01</span>
+  <div id="stage" class="gc-stage">
+    <div id="card" class="gc-card">
+      <div class="tags">
+        <div id="txtEvento" class="tag-evento">2° ETAPA DO 4° CAMPEONATO NQM17</div>
+        <div id="txtCategoria" class="tag-categoria">ABERTA LIMITADA TIRA BOI</div>
       </div>
-      <div id="compBox" class="competidores-box">
-        <div id="txtComp1" class="comp-nome">COMPETIDOR 1</div>
-        <div id="txtComp2" class="comp-nome">COMPETIDOR 2</div>
+      <div id="banner" class="banner">
+        <div id="ordemBox" class="ordem-box">
+          <span class="ordem-lbl">ORDEM</span>
+          <span id="txtOrdem" class="ordem-num">01</span>
+        </div>
+        <div id="nomesBox" class="nomes-box">
+          <div id="txtC1" class="nome">COMPETIDOR 1</div>
+          <div id="txtC2" class="nome">COMPETIDOR 2</div>
+        </div>
       </div>
     </div>
   </div>
@@ -129,54 +179,60 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const sala = (params.get('sala') || 'ranch-sorting-v2').trim().toLowerCase();
-    const myPeerId = `ranch-sorting-gc-${sala}`;
+    const myPeerId = `ranch-sorting-gc-v2-${sala}`;
 
-    const gcBox = document.getElementById('gcBox');
+    const stage = document.getElementById('stage');
+    const card = document.getElementById('card');
+    const banner = document.getElementById('banner');
+    const ordemBox = document.getElementById('ordemBox');
+    const nomesBox = document.getElementById('nomesBox');
     const txtEvento = document.getElementById('txtEvento');
     const txtCategoria = document.getElementById('txtCategoria');
     const txtOrdem = document.getElementById('txtOrdem');
-    const txtComp1 = document.getElementById('txtComp1');
-    const txtComp2 = document.getElementById('txtComp2');
-    const mainBanner = document.getElementById('mainBanner');
-    const ordemBox = document.getElementById('ordemBox');
-    const compBox = document.getElementById('compBox');
+    const txtC1 = document.getElementById('txtC1');
+    const txtC2 = document.getElementById('txtC2');
 
-    function aplicarEstado(d) {
+    function aplicar(d) {
       if (!d) return;
       if (d.evento !== undefined) txtEvento.textContent = d.evento;
       if (d.categoria !== undefined) txtCategoria.textContent = d.categoria;
       if (d.ordem !== undefined) txtOrdem.textContent = d.ordem;
-      if (d.competidor1 !== undefined) txtComp1.textContent = d.competidor1;
-      if (d.competidor2 !== undefined) txtComp2.textContent = d.competidor2;
+      if (d.competidor1 !== undefined) txtC1.textContent = d.competidor1;
+      if (d.competidor2 !== undefined) txtC2.textContent = d.competidor2;
 
-      if (d.corFundo) mainBanner.style.backgroundColor = d.corFundo;
+      if (d.corFundo) banner.style.backgroundColor = d.corFundo;
       if (d.corOrdem) ordemBox.style.backgroundColor = d.corOrdem;
       if (d.corDestaque) txtEvento.style.backgroundColor = d.corDestaque;
-      if (d.corTexto) compBox.style.color = d.corTexto;
+      if (d.corTexto) nomesBox.style.color = d.corTexto;
+
+      card.className = 'gc-card';
+      if (d.modelo && d.modelo !== 'lower-third') {
+        card.classList.add('mod-' + d.modelo);
+      }
 
       if (d.visivel) {
-        gcBox.classList.add('show');
+        stage.classList.add('show');
       } else {
-        gcBox.classList.remove('show');
+        stage.classList.remove('show');
       }
     }
 
-    function iniciarReceptor() {
+    function iniciar() {
       const peer = new Peer(myPeerId);
-      peer.on('open', () => console.log('GC Ranch Sorting pronto na sala:', sala));
+      peer.on('open', () => console.log('GC Ranch Sorting V2 pronto na sala:', sala));
       peer.on('connection', (conn) => {
-        conn.on('data', (data) => aplicarEstado(data));
+        conn.on('data', (data) => aplicar(data));
       });
       peer.on('disconnected', () => peer.reconnect());
       peer.on('error', () => {
         setTimeout(() => {
           if (!peer.destroyed) peer.destroy();
-          iniciarReceptor();
+          iniciar();
         }, 3000);
       });
     }
 
-    iniciarReceptor();
+    iniciar();
   </script>
 </body>
 </html>

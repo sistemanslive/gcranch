@@ -8,160 +8,156 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1b2845 0%, #090d16 70%);
+      background: radial-gradient(circle at top, #1f2937 0%, #090d16 70%);
       color: #f8fafc;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .box {
+    .card {
       width: 100%;
       max-width: 680px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: #111827;
+      border: 1px solid #374151;
       border-radius: 16px;
       padding: 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
     }
-    .tag {
+    .badge {
       display: inline-block;
-      background: #b91c1c;
-      color: #fde047;
-      font-weight: 800;
+      background: #991b1b;
+      color: #facc15;
       font-size: 12px;
-      letter-spacing: 1px;
-      padding: 5px 12px;
+      font-weight: 800;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
+      margin-bottom: 12px;
     }
-    h1 { font-size: 26px; margin-bottom: 8px; }
-    p.desc { color: #cbd5e1; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-    .sala-card {
+    h1 { font-size: 25px; margin-bottom: 8px; }
+    p { color: #cbd5e1; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .sala-box {
       background: #090d16;
       border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 10px;
+      padding: 14px;
       margin-bottom: 20px;
     }
-    .sala-card label {
+    .sala-box label {
       display: block;
       font-size: 12px;
       font-weight: 800;
       color: #facc15;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .sala-card input {
+    .sala-box input {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 17px;
-      font-weight: 700;
-      color: #fff;
-      background: #1e293b;
-      border: 1px solid #475569;
+      padding: 11px 12px;
       border-radius: 8px;
-      outline: none;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
     }
-    .sala-card input:focus { border-color: #facc15; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .panel-card {
-      background: #111827;
-      border: 1px solid #273549;
+    .box {
+      background: #0b1120;
+      border: 1px solid #1e293b;
       border-radius: 12px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .panel-card h2 { font-size: 18px; margin-bottom: 8px; }
-    .panel-card p { font-size: 13px; color: #94a3b8; line-height: 1.45; margin-bottom: 16px; }
+    .box h2 { font-size: 18px; margin-bottom: 8px; }
+    .box p { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
     button {
       width: 100%;
       padding: 13px;
       border: none;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
     .btn-green { background: #16a34a; color: #fff; }
-    .btn-red { background: #dc2626; color: #fff; margin-bottom: 8px; }
+    .btn-blue { background: #2563eb; color: #fff; margin-bottom: 8px; }
     .btn-dark { background: #1e293b; color: #facc15; border: 1px solid #475569; font-size: 12px; padding: 10px; }
-    .msg { margin-top: 12px; font-size: 13px; color: #4ade80; text-align: center; min-height: 18px; }
+    .status { margin-top: 12px; font-size: 13px; color: #4ade80; text-align: center; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <span class="tag">GC Ranch Sorting V2 • Versão Web</span>
+  <div class="card">
+    <span class="badge">GC Ranch Sorting V2 — Web</span>
     <h1>Central de Controle e Overlay</h1>
-    <p class="desc">Use o mesmo <strong>Código da Sala</strong> no celular (Painel) e no OBS Studio do PC (GC) para controlar a prova ao vivo pela internet.</p>
+    <p>Use o mesmo <strong>Código da Sala</strong> no Painel e na Fonte de Navegador do OBS Studio para operar o GC online.</p>
 
-    <div class="sala-card">
-      <label for="salaInput">Código da Sala de Transmissão</label>
-      <input type="text" id="salaInput" value="ranch-sorting-v2" placeholder="Ex: ranch-sorting-v2">
+    <div class="sala-box">
+      <label for="sala">Código da Sala</label>
+      <input type="text" id="sala" value="ranch-sorting-v2">
     </div>
 
     <div class="grid">
-      <div class="panel-card">
+      <div class="box">
         <div>
           <h2>🎛️ Painel de Controle</h2>
-          <p>Abra no celular, tablet ou navegador para gerenciar planilha, duplas, cores e mostrar/esconder o GC no ar.</p>
+          <p>Gerencie planilha, evento, categoria, modelos/layouts de GC, cores, temas e ordem de entrada.</p>
         </div>
-        <button class="btn-green" onclick="irPainel()">Abrir Painel GC</button>
+        <button class="btn-green" onclick="abrirPainel()">Abrir Painel GC</button>
       </div>
 
-      <div class="panel-card">
+      <div class="box">
         <div>
           <h2>🎬 Overlay GC (OBS Studio)</h2>
-          <p>Use na <strong>Fonte de Navegador (1920x1080)</strong> do OBS com fundo transparente.</p>
+          <p>Adicione como <strong>Fonte de Navegador (1920x1080)</strong> com fundo transparente no OBS.</p>
         </div>
         <div>
-          <button class="btn-red" onclick="irGC()">Abrir Prévia do GC</button>
-          <button class="btn-dark" onclick="copiarLinkGC()">Copiar Link do GC para o OBS</button>
+          <button class="btn-blue" onclick="abrirGC()">Abrir Prévia do GC</button>
+          <button class="btn-dark" onclick="copiarURL()">Copiar URL do GC para o OBS</button>
         </div>
       </div>
     </div>
-    <div class="msg" id="msg"></div>
+    <div class="status" id="status"></div>
   </div>
 
   <script>
-    const input = document.getElementById('salaInput');
-    const saved = localStorage.getItem('ranch_gc_sala');
-    if (saved) input.value = saved;
+    const salaEl = document.getElementById('sala');
+    const saved = localStorage.getItem('ranch_v2_sala');
+    if (saved) salaEl.value = saved;
 
     function getSala() {
-      const clean = (input.value || 'ranch-sorting-v2').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'ranch-sorting-v2';
-      localStorage.setItem('ranch_gc_sala', clean);
-      return clean;
+      const s = (salaEl.value || 'ranch-sorting-v2').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'ranch-sorting-v2';
+      localStorage.setItem('ranch_v2_sala', s);
+      return s;
     }
 
-    function getBase() {
+    function getBaseURL() {
       const u = new URL(window.location.href);
       u.pathname = u.pathname.replace(/index\.html$/, '');
       if (!u.pathname.endsWith('/')) u.pathname += '/';
       return u.origin + u.pathname;
     }
 
-    function irPainel() {
+    function abrirPainel() {
       window.location.href = `painel.html?sala=${encodeURIComponent(getSala())}`;
     }
 
-    function irGC() {
+    function abrirGC() {
       window.open(`gc.html?sala=${encodeURIComponent(getSala())}`, '_blank');
     }
 
-    function copiarLinkGC() {
-      const url = `${getBase()}gc.html?sala=${encodeURIComponent(getSala())}`;
+    function copiarURL() {
+      const url = `${getBaseURL()}gc.html?sala=${encodeURIComponent(getSala())}`;
       navigator.clipboard.writeText(url).then(() => {
-        document.getElementById('msg').textContent = 'Link copiado: ' + url;
+        document.getElementById('status').textContent = 'URL copiada: ' + url;
       }).catch(() => {
-        prompt('Copie o link do GC:', url);
+        prompt('Copie a URL do GC:', url);
       });
     }
   </script>

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Overlay GC 1920x1080</title>
+  <title>GC Ranch Sorting V2 — Overlay 1920x1080</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -13,166 +13,162 @@
       overflow: hidden;
     }
 
-    .gc-wrapper {
+    .gc-container {
       position: absolute;
-      bottom: 75px;
-      left: 80px;
-      display: flex;
-      align-items: stretch;
+      bottom: 70px;
+      left: 75px;
       opacity: 0;
-      transform: translateY(40px);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
+      transform: translateY(36px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
     }
 
-    .gc-wrapper.visible {
+    .gc-container.show {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .gc-wrapper.layout-central {
-      left: 50%;
-      transform: translate(-50%, 40px);
-    }
-    .gc-wrapper.layout-central.visible {
-      transform: translate(-50%, 0);
-    }
-
-    .accent-bar {
-      width: 14px;
-      background: linear-gradient(180deg, #f59e0b 0%, #ea580c 100%);
-      border-radius: 10px 0 0 10px;
-    }
-
-    .gc-body {
-      background: linear-gradient(135deg, rgba(10, 25, 52, 0.96) 0%, rgba(17, 42, 84, 0.96) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-left: none;
-      border-radius: 0 14px 14px 0;
-      padding: 18px 34px 20px 26px;
-      min-width: 560px;
-    }
-
-    .gc-top {
+    .top-bar {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       margin-bottom: 6px;
     }
 
-    .tag-categoria {
-      background: #0284c7;
+    .tag-evento {
+      background: #991b1b;
       color: #ffffff;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
       padding: 4px 14px;
-      border-radius: 6px;
+      border-radius: 6px 6px 0 0;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
     }
 
-    .tag-extra {
-      color: #fbbf24;
-      font-size: 20px;
+    .tag-categoria {
+      background: #111827;
+      color: #facc15;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      padding: 4px 14px;
+      border-radius: 6px 6px 0 0;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    .nome-competidor {
-      font-size: 42px;
-      font-weight: 900;
+    .main-banner {
+      display: flex;
+      align-items: stretch;
+      background: #7f1d1d;
       color: #ffffff;
-      line-height: 1.12;
+      border-radius: 0 12px 12px 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .ordem-box {
+      background: #facc15;
+      color: #090d16;
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+    }
+
+    .ordem-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+    }
+
+    .ordem-num {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .competidores-box {
+      padding: 12px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .comp-nome {
+      font-size: 30px;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-    }
-
-    .nome-animal {
-      font-size: 26px;
-      font-weight: 600;
-      color: #93c5fd;
-      margin-top: 4px;
-      letter-spacing: 0.4px;
-    }
-
-    .gc-wrapper.layout-placar .nome-competidor {
-      font-size: 36px;
-    }
-    .gc-wrapper.layout-placar .tag-extra {
-      font-size: 28px;
-      background: rgba(245, 158, 11, 0.2);
-      padding: 2px 12px;
-      border-radius: 6px;
-      border: 1px solid #f59e0b;
+      line-height: 1.15;
     }
   </style>
 </head>
 <body>
-  <div id="gcBox" class="gc-wrapper">
-    <div class="accent-bar"></div>
-    <div class="gc-body">
-      <div class="gc-top">
-        <span class="tag-categoria" id="txtCategoria">ABERTA</span>
-        <span class="tag-extra" id="txtExtra"></span>
+  <div id="gcBox" class="gc-container">
+    <div class="top-bar">
+      <div id="txtEvento" class="tag-evento">2° ETAPA DO 4° CAMPEONATO NQM17</div>
+      <div id="txtCategoria" class="tag-categoria">ABERTA LIMITADA TIRA BOI</div>
+    </div>
+    <div id="mainBanner" class="main-banner">
+      <div id="ordemBox" class="ordem-box">
+        <span class="ordem-label">ORDEM</span>
+        <span id="txtOrdem" class="ordem-num">01</span>
       </div>
-      <div class="nome-competidor" id="txtCompetidor">CARLOS EDUARDO</div>
-      <div class="nome-animal" id="txtAnimal">Smart Little Lena</div>
+      <div id="compBox" class="competidores-box">
+        <div id="txtComp1" class="comp-nome">COMPETIDOR 1</div>
+        <div id="txtComp2" class="comp-nome">COMPETIDOR 2</div>
+      </div>
     </div>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const room = (params.get('sala') || 'nslive-01').trim().toLowerCase();
-    const myPeerId = `gc-obs-overlay-${room}`;
+    const sala = (params.get('sala') || 'ranch-sorting-v2').trim().toLowerCase();
+    const myPeerId = `ranch-sorting-gc-${sala}`;
 
     const gcBox = document.getElementById('gcBox');
+    const txtEvento = document.getElementById('txtEvento');
     const txtCategoria = document.getElementById('txtCategoria');
-    const txtExtra = document.getElementById('txtExtra');
-    const txtCompetidor = document.getElementById('txtCompetidor');
-    const txtAnimal = document.getElementById('txtAnimal');
+    const txtOrdem = document.getElementById('txtOrdem');
+    const txtComp1 = document.getElementById('txtComp1');
+    const txtComp2 = document.getElementById('txtComp2');
+    const mainBanner = document.getElementById('mainBanner');
+    const ordemBox = document.getElementById('ordemBox');
+    const compBox = document.getElementById('compBox');
 
-    function aplicarDados(data) {
-      if (!data) return;
-      txtCategoria.textContent = data.categoria || '';
-      txtCategoria.style.display = data.categoria ? 'inline-block' : 'none';
+    function aplicarEstado(d) {
+      if (!d) return;
+      if (d.evento !== undefined) txtEvento.textContent = d.evento;
+      if (d.categoria !== undefined) txtCategoria.textContent = d.categoria;
+      if (d.ordem !== undefined) txtOrdem.textContent = d.ordem;
+      if (d.competidor1 !== undefined) txtComp1.textContent = d.competidor1;
+      if (d.competidor2 !== undefined) txtComp2.textContent = d.competidor2;
 
-      txtExtra.textContent = data.infoExtra || '';
-      txtExtra.style.display = data.infoExtra ? 'inline-block' : 'none';
+      if (d.corFundo) mainBanner.style.backgroundColor = d.corFundo;
+      if (d.corOrdem) ordemBox.style.backgroundColor = d.corOrdem;
+      if (d.corDestaque) txtEvento.style.backgroundColor = d.corDestaque;
+      if (d.corTexto) compBox.style.color = d.corTexto;
 
-      txtCompetidor.textContent = data.competidor1 || '';
-      txtAnimal.textContent = data.animal1 || '';
-      txtAnimal.style.display = data.animal1 ? 'block' : 'none';
-
-      gcBox.classList.remove('layout-central', 'layout-placar');
-      if (data.layout === 'central') gcBox.classList.add('layout-central');
-      if (data.layout === 'placar') gcBox.classList.add('layout-placar');
-
-      if (data.visible) {
-        gcBox.classList.add('visible');
+      if (d.visivel) {
+        gcBox.classList.add('show');
       } else {
-        gcBox.classList.remove('visible');
+        gcBox.classList.remove('show');
       }
     }
 
     function iniciarReceptor() {
       const peer = new Peer(myPeerId);
-
-      peer.on('open', () => {
-        console.log('GC Overlay pronto na sala:', room);
-      });
-
+      peer.on('open', () => console.log('GC Ranch Sorting pronto na sala:', sala));
       peer.on('connection', (conn) => {
-        conn.on('data', (data) => {
-          aplicarDados(data);
-        });
+        conn.on('data', (data) => aplicarEstado(data));
       });
-
-      peer.on('disconnected', () => {
-        peer.reconnect();
-      });
-
-      peer.on('error', (err) => {
-        console.warn('Reconectando receptor GC...', err);
+      peer.on('disconnected', () => peer.reconnect());
+      peer.on('error', () => {
         setTimeout(() => {
           if (!peer.destroyed) peer.destroy();
           iniciarReceptor();
